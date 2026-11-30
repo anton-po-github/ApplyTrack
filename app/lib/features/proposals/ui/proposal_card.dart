@@ -3,6 +3,7 @@ import 'package:apply_track/features/proposals/domain/proposal.dart';
 import 'package:apply_track/features/proposals/domain/proposal_follow_up.dart';
 import 'package:apply_track/features/proposals/ui/proposal_formatters.dart';
 import 'package:apply_track/features/proposals/ui/proposal_status_chip.dart';
+import 'package:apply_track/features/proposals/ui/proposal_title_hero.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One row of the list. [today] comes from the caller, so the card is easy
@@ -41,9 +42,10 @@ class ProposalCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      proposal.title,
-                      style: theme.textTheme.titleMedium,
+                    child: ProposalTitleHero(
+                      proposalId: proposal.id,
+                      title: proposal.title,
+                      style: theme.textTheme.titleMedium!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

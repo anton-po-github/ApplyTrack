@@ -16,6 +16,7 @@ import 'package:apply_track/features/proposals/state/proposal_list_controller.da
 import 'package:apply_track/features/proposals/state/proposals_dependencies.dart';
 import 'package:apply_track/features/proposals/ui/proposal_formatters.dart';
 import 'package:apply_track/features/proposals/ui/proposal_status_chip.dart';
+import 'package:apply_track/features/proposals/ui/proposal_title_hero.dart';
 import 'package:apply_track/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -354,10 +355,11 @@ class _Details extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    proposal.title,
-                    key: const Key('detail-title'),
-                    style: theme.textTheme.headlineSmall,
+                  child: ProposalTitleHero(
+                    proposalId: proposal.id,
+                    title: proposal.title,
+                    textKey: const Key('detail-title'),
+                    style: theme.textTheme.headlineSmall!,
                   ),
                 ),
                 const SizedBox(width: 8),
