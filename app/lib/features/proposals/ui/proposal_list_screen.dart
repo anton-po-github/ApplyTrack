@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:apply_track/core/api/api_error.dart';
 import 'package:apply_track/core/api/api_error_message.dart';
 import 'package:apply_track/core/layout/max_content_width.dart';
+import 'package:apply_track/core/motion/app_motion.dart';
 import 'package:apply_track/features/auth/state/auth_dependencies.dart';
 import 'package:apply_track/features/proposals/domain/calendar_date.dart';
 import 'package:apply_track/features/proposals/domain/proposal_status.dart';
@@ -53,8 +54,11 @@ class _ProposalListScreenState extends ConsumerState<ProposalListScreen> {
 
   /// The controller ignores the call unless the list is idle and has a
   /// next page, so it is safe to call it often.
+  ///
+  /// While the content fades, the old and the new list can both use
+  /// [_scroll]. Then `position` would throw, so we wait for exactly one.
   void _loadMoreIfNearEnd() {
-    if (!mounted || !_scroll.hasClients) {
+    if (!mounted || _scroll.positions.length != 1) {
       return;
     }
     if (_scroll.position.extentAfter < _loadMoreDistance) {
@@ -206,78 +210,104 @@ class _Content extends StatelessWidget {
   final Future<void> Function() onRetry;
   final VoidCallback onClearFilters;
 
+  /// The state key sits on the direct child of the switcher. It changes
+  /// only when the screen really changes (loading, error, empty, list).
+  /// A refresh, load more or a banner keeps the items, so the key stays.
   @override
   Widget build(BuildContext context) {
+    return AnimatedSwitcher(duration: AppMotion.of(context), child: _state());
+  }
+
+  Widget _state() {
     if (list.isEmpty) {
       return switch (list.phase) {
         ProposalListPhase.loading ||
-        ProposalListPhase.loadingMore => const Center(
-          child: CircularProgressIndicator(key: Key('list-loading')),
+        ProposalListPhase.loadingMore => const KeyedSubtree(
+          key: ValueKey<String>('content-loading'),
+          child: Center(
+            child: CircularProgressIndicator(key: Key('list-loading')),
+          ),
         ),
-        ProposalListPhase.error => _PullToRefresh(
-          onRefresh: onRefresh,
-          child: _Message(
-            key: const Key('list-error'),
-            icon: Icons.error_outline,
-            text: list.error == null
-                ? 'Something went wrong.'
-                : apiErrorMessage(list.error!),
-            action: FilledButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
+        ProposalListPhase.error => KeyedSubtree(
+          key: const ValueKey<String>('content-error'),
+          child: _PullToRefresh(
+            onRefresh: onRefresh,
+            child: _Message(
+              key: const Key('list-error'),
+              icon: Icons.error_outline,
+              text: list.error == null
+                  ? 'Something went wrong.'
+                  : apiErrorMessage(list.error!),
+              action: FilledButton(
+                onPressed: onRetry,
+                child: const Text('Retry'),
+              ),
             ),
           ),
         ),
-        ProposalListPhase.loaded => _PullToRefresh(
-          onRefresh: onRefresh,
-          child: list.hasFilter
-              ? _Message(
-                  key: const Key('list-empty-filtered'),
-                  icon: Icons.search_off,
-                  text: 'No proposals match your search or filter.',
-                  action: TextButton(
-                    onPressed: onClearFilters,
-                    child: const Text('Clear filters'),
-                  ),
-                )
-              : const _Message(
-                  key: Key('list-empty'),
-                  icon: Icons.inbox_outlined,
-                  text:
-                      'No proposals yet. Tap "Add proposal" to create '
-                      'your first one.',
-                ),
+        ProposalListPhase.loaded when list.hasFilter => KeyedSubtree(
+          key: const ValueKey<String>('content-empty-filtered'),
+          child: _PullToRefresh(
+            onRefresh: onRefresh,
+            child: _Message(
+              key: const Key('list-empty-filtered'),
+              icon: Icons.search_off,
+              text: 'No proposals match your search or filter.',
+              action: TextButton(
+                onPressed: onClearFilters,
+                child: const Text('Clear filters'),
+              ),
+            ),
+          ),
+        ),
+        ProposalListPhase.loaded => KeyedSubtree(
+          key: const ValueKey<String>('content-empty'),
+          child: _PullToRefresh(
+            onRefresh: onRefresh,
+            child: const _Message(
+              key: Key('list-empty'),
+              icon: Icons.inbox_outlined,
+              text:
+                  'No proposals yet. Tap "Add proposal" to create '
+                  'your first one.',
+            ),
+          ),
         ),
       };
     }
 
     final loadingMore = list.phase == ProposalListPhase.loadingMore;
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView.builder(
-        key: const Key('proposal-list'),
-        controller: scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        // Space for the Add button, so it never hides the last card.
-        padding: const EdgeInsets.only(top: 4, bottom: 88),
-        itemCount: list.length + (loadingMore ? 1 : 0),
-        itemBuilder: (context, index) {
-          if (index >= list.length) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(
-                child: CircularProgressIndicator(key: Key('list-loading-more')),
-              ),
+    return KeyedSubtree(
+      key: const ValueKey<String>('content-list'),
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView.builder(
+          key: const Key('proposal-list'),
+          controller: scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          // Space for the Add button, so it never hides the last card.
+          padding: const EdgeInsets.only(top: 4, bottom: 88),
+          itemCount: list.length + (loadingMore ? 1 : 0),
+          itemBuilder: (context, index) {
+            if (index >= list.length) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    key: Key('list-loading-more'),
+                  ),
+                ),
+              );
+            }
+            final proposal = list.proposalAt(index);
+            return ProposalCard(
+              key: ValueKey<String>('proposal-card-${proposal.id}'),
+              proposal: proposal,
+              today: today,
+              onTap: () => context.push(AppRoutes.proposal(proposal.id)),
             );
-          }
-          final proposal = list.proposalAt(index);
-          return ProposalCard(
-            key: ValueKey<String>('proposal-card-${proposal.id}'),
-            proposal: proposal,
-            today: today,
-            onTap: () => context.push(AppRoutes.proposal(proposal.id)),
-          );
-        },
+          },
+        ),
       ),
     );
   }
