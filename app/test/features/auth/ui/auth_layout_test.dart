@@ -20,7 +20,7 @@ void main() {
   testWidgets('shows the brand name and the description', (tester) async {
     await _pump(tester, const Size(800, 1000));
 
-    expect(find.text('ApplyTrack'), findsOneWidget);
+    expect(find.text('AT'), findsOneWidget);
     expect(find.text('Short text.'), findsOneWidget);
     expect(find.text('FORM'), findsOneWidget);
   });

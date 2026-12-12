@@ -49,7 +49,7 @@ class AppShell extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ApplyTrack'),
+        title: const Text('AT'),
         actions: const <Widget>[_UserActions()],
       ),
       body: switch (size) {

@@ -15,7 +15,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'ApplyTrack',
+      title: 'AT',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       routerConfig: router,
