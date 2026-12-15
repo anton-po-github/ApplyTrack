@@ -134,6 +134,36 @@ void main() {
       expect(textOf(tester, 'stats-value-win-rate'), dash);
       expect(textOf(tester, 'stats-value-total'), '0');
     });
+    testWidgets('a screen reader gets one label for the win rate', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpStats(tester);
+
+      expect(
+        tester.getSemantics(key('stats-card-win-rate')).label,
+        'Win rate 75 percent',
+      );
+      expect(find.bySemanticsLabel('75%'), findsNothing);
+
+      handle.dispose();
+    });
+
+    testWidgets('the label says no win rate when nothing is decided', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      statsApi.handler = () async =>
+          const ApiOk<ProposalStats>(ProposalStats.zero);
+      await pumpStats(tester);
+
+      expect(
+        tester.getSemantics(key('stats-card-win-rate')).label,
+        'No win rate yet',
+      );
+
+      handle.dispose();
+    });
   });
 
   group('layout', () {

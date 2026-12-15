@@ -9,6 +9,7 @@ import 'package:apply_track/features/proposals/domain/proposal_status.dart';
 import 'package:apply_track/features/proposals/state/proposal_list_controller.dart';
 import 'package:apply_track/features/proposals/state/stats_provider.dart';
 import 'package:apply_track/features/proposals/ui/proposal_formatters.dart';
+import 'package:apply_track/features/proposals/ui/win_rate_ring.dart';
 import 'package:apply_track/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -137,11 +138,9 @@ class _StatsGrid extends StatelessWidget {
             ),
             SizedBox(
               width: width,
-              child: _StatCard(
+              child: _WinRateCard(
                 key: const Key('stats-card-win-rate'),
-                valueKey: const Key('stats-value-win-rate'),
-                label: 'Win rate',
-                value: formatWinRate(stats.winRate),
+                rate: stats.winRate,
               ),
             ),
             for (final ProposalStatus status in ProposalStatus.values)
@@ -175,7 +174,7 @@ class _StatCard extends StatelessWidget {
   final String label;
   final String value;
 
-  /// Null means the card is only a number (total, win rate).
+  /// Null means the card is only a number (total).
   final VoidCallback? onTap;
 
   @override
@@ -201,6 +200,46 @@ class _StatCard extends StatelessWidget {
                 ),
               ),
               if (onTap != null) const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The win rate as a ring with the percent in the center. Not a link.
+///
+/// A screen reader gets one sentence for the whole card. The label and
+/// the percent text inside are hidden from it, so nothing is read twice.
+class _WinRateCard extends StatelessWidget {
+  const new({required this.rate, super.key});
+
+  /// Null means nothing is decided yet.
+  final double? rate;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: winRateLabel(rate),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Expanded(child: Text('Win rate', style: text.titleSmall)),
+              WinRateRing(
+                rate: rate,
+                child: Text(
+                  formatWinRate(rate),
+                  key: const Key('stats-value-win-rate'),
+                  style: text.titleLarge,
+                ),
+              ),
             ],
           ),
         ),
