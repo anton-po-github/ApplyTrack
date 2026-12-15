@@ -6,6 +6,10 @@ abstract final class AppMotion {
   /// The normal length of a short animation.
   static const Duration standard = Duration(milliseconds: 200);
 
+  /// The length of a chart animation (a ring sweep, growing bars).
+  /// It is longer than [standard], so the eye can follow it.
+  static const Duration chart = Duration(milliseconds: 600);
+
   /// True when the user asked for no animations (Android "Remove
   /// animations", or "prefers-reduced-motion" on the web).
   static bool isReduced(BuildContext context) =>
