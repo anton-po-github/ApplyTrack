@@ -46,6 +46,30 @@ String formatBudgetInput(double value) {
   return value.toStringAsFixed(whole ? 0 : 2);
 }
 
+/// The win rate (0.0 to 1.0) as a whole percent.
+///
+/// It rounds to the nearest number. But 0 and 100 are only for a real 0 or
+/// a real 1: 199 won and 1 lost gives 99, not 100.
+int winRatePercent(double rate) {
+  final percent = (rate * 100).round();
+  if (rate <= 0 || rate >= 1) {
+    return percent;
+  }
+  if (percent < 1) {
+    return 1;
+  }
+  if (percent > 99) {
+    return 99;
+  }
+  return percent;
+}
+
 /// `0.75` -> `75%`. Null (nothing decided yet) gives a dash.
 String formatWinRate(double? rate) =>
-    rate == null ? '\u2014' : '${(rate * 100).round()}%';
+    rate == null ? '\u2014' : '${winRatePercent(rate)}%';
+
+/// The text a screen reader says: `Win rate 75 percent`, or
+/// `No win rate yet` when nothing is decided.
+String winRateLabel(double? rate) => rate == null
+    ? 'No win rate yet'
+    : 'Win rate ${winRatePercent(rate)} percent';

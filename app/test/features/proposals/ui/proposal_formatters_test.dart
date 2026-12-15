@@ -72,5 +72,10 @@ void main() {
     test('null gives a dash', () {
       expect(formatWinRate(null), '\u2014');
     });
+
+    test('never shows 0% or 100% while both won and lost exist', () {
+      expect(formatWinRate(199 / 200), '99%');
+      expect(formatWinRate(1 / 200), '1%');
+    });
   });
 }
