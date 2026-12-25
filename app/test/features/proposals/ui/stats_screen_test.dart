@@ -10,6 +10,7 @@ import 'package:apply_track/features/proposals/state/proposal_list_controller.da
 import 'package:apply_track/features/proposals/state/proposals_dependencies.dart';
 import 'package:apply_track/features/proposals/state/stats_provider.dart';
 import 'package:apply_track/features/proposals/ui/stats_screen.dart';
+import 'package:apply_track/features/proposals/ui/status_bars.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -163,6 +164,26 @@ void main() {
       );
 
       handle.dispose();
+    });
+  });
+
+  group('status bars', () {
+    testWidgets('with no proposals a hint shows instead of the bars', (
+      tester,
+    ) async {
+      statsApi.handler = () async =>
+          const ApiOk<ProposalStats>(ProposalStats.zero);
+      await pumpStats(tester);
+
+      expect(key('stats-bars-empty'), findsOneWidget);
+      expect(find.byType(StatusBars), findsNothing);
+
+      statsApi.handler = () async => const ApiOk<ProposalStats>(sample);
+      await containerOf(tester).read(statsProvider.notifier).refresh();
+      await tester.pumpAndSettle();
+
+      expect(key('stats-bars-empty'), findsNothing);
+      expect(find.byType(StatusBars), findsOneWidget);
     });
   });
 

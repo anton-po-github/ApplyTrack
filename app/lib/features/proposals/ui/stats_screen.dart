@@ -9,13 +9,15 @@ import 'package:apply_track/features/proposals/domain/proposal_status.dart';
 import 'package:apply_track/features/proposals/state/proposal_list_controller.dart';
 import 'package:apply_track/features/proposals/state/stats_provider.dart';
 import 'package:apply_track/features/proposals/ui/proposal_formatters.dart';
+import 'package:apply_track/features/proposals/ui/status_bars.dart';
 import 'package:apply_track/features/proposals/ui/win_rate_ring.dart';
 import 'package:apply_track/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The second tab: total, win rate and one card for each status.
+/// The second tab: total, win rate, one card for each status and a bar
+/// chart of the statuses.
 /// It only shows the state of [statsProvider]. It holds no data.
 ///
 /// - 1, 2 or 3 columns, by [WindowSize].
@@ -89,6 +91,10 @@ class StatsScreen extends ConsumerWidget {
                       stats: stats,
                       columns: columns,
                       onStatusTap: openList,
+                    ),
+                    _StatusBarsCard(
+                      key: const Key('stats-card-status-bars'),
+                      stats: stats,
                     ),
                   ],
                 ),
@@ -242,6 +248,42 @@ class _WinRateCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The six status counts as bars, under the grid, on the full width.
+/// With no proposals there is nothing to draw, so it says what to do.
+class _StatusBarsCard extends StatelessWidget {
+  const new({required this.stats, super.key});
+
+  final ProposalStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final hasData = ProposalStatus.values.any(
+      (status) => stats.countFor(status) > 0,
+    );
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: <Widget>[
+            Text('By status', style: text.titleSmall),
+            if (hasData)
+              StatusBars(stats: stats)
+            else
+              const Text(
+                'Add a proposal to see your status bars.',
+                key: Key('stats-bars-empty'),
+              ),
+          ],
         ),
       ),
     );
