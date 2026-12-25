@@ -31,25 +31,28 @@ class WinRateRing extends StatelessWidget {
     final target = value.clamp(0, 1).toDouble();
     return SizedBox.square(
       dimension: size,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: target),
-        duration: AppMotion.of(context, duration: AppMotion.chart),
-        curve: Curves.easeOutCubic,
-        builder: (context, progress, inner) => CustomPaint(
-          painter: WinRatePainter(
-            progress: progress,
-            trackColor: scheme.surfaceContainerHighest,
-            progressColor: scheme.tertiary,
-            strokeWidth: _strokeWidth,
+      // Its own layer: the sweep repaints only the ring, not the screen.
+      child: RepaintBoundary(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: target),
+          duration: AppMotion.of(context, duration: AppMotion.chart),
+          curve: Curves.easeOutCubic,
+          builder: (context, progress, inner) => CustomPaint(
+            painter: WinRatePainter(
+              progress: progress,
+              trackColor: scheme.surfaceContainerHighest,
+              progressColor: scheme.tertiary,
+              strokeWidth: _strokeWidth,
+            ),
+            child: inner,
           ),
-          child: inner,
-        ),
-        // Built once. The animation does not rebuild it.
-        child: Padding(
-          padding: const EdgeInsets.all(_strokeWidth + 6),
-          child: Center(
-            // Big system fonts shrink the text, they do not overflow.
-            child: FittedBox(child: child),
+          // Built once. The animation does not rebuild it.
+          child: Padding(
+            padding: const EdgeInsets.all(_strokeWidth + 6),
+            child: Center(
+              // Big system fonts shrink the text, they do not overflow.
+              child: FittedBox(child: child),
+            ),
           ),
         ),
       ),
