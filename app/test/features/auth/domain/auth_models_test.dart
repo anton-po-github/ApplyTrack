@@ -33,6 +33,12 @@ void main() {
         throwsFormatException,
       );
     });
+
+    test('toString never shows the email or the name', () {
+      final text = UserProfile.fromJson(parse(_user)).toString();
+      expect(text, isNot(contains('a@b.com')));
+      expect(text, isNot(contains('Anton')));
+    });
   });
 
   group('AuthResponse.fromJson', () {

@@ -2,6 +2,16 @@
 
 A new Flutter project.
 
+## Setup
+
+Some code is generated and is not in git. Run these after a fresh clone and
+after you change a model or a database table:
+
+```
+flutter pub get
+dart run build_runner build
+```
+
 ## Follow-up reminders
 
 A proposal with a follow-up date gets a phone reminder at 09:00 local time on
