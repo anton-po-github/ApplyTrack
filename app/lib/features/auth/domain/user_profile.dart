@@ -1,8 +1,13 @@
 import 'package:apply_track/core/api/json_fields.dart';
-import 'package:meta/meta.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
+part 'user_profile.freezed.dart';
+
+/// freezed writes `copyWith`, `==` and `hashCode`.
+/// JSON is read by hand: a bad shape must throw FormatException.
+@Freezed(fromJson: false, toJson: false)
 @immutable
-final class UserProfile {
+final class UserProfile with _$UserProfile {
   const new({required this.id, required this.email, required this.displayName});
 
   factory fromJson(Map<String, Object?> json) => UserProfile(
@@ -15,13 +20,7 @@ final class UserProfile {
   final String email;
   final String displayName;
 
+  /// Never print the email or the name: they are personal data.
   @override
-  bool operator ==(Object other) =>
-      other is UserProfile &&
-      other.id == id &&
-      other.email == email &&
-      other.displayName == displayName;
-
-  @override
-  int get hashCode => Object.hash(id, email, displayName);
+  String toString() => 'UserProfile(id: $id)';
 }
