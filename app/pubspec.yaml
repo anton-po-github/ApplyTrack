@@ -50,6 +50,8 @@ dependencies:
   flutter_riverpod: ^3.4.3
   # Stores the login token on the device (Keychain / Keystore / web storage).
   flutter_secure_storage: 10.0.0
+  # Annotations for freezed (immutable models). Same pin as freezed needs.
+  freezed_annotation: 3.1.0
   # Routing and the auth redirect guard.
   go_router: ^18.1.2
   # Google sign-in on mobile.
@@ -92,6 +94,9 @@ dev_dependencies:
 
   flutter_test:
     sdk: flutter
+
+  # Code generator for immutable models (run with build_runner).
+  freezed: 4.0.3
 
   # Lint rules. Keep this version in sync with the include line in
   # analysis_options.yaml (it uses the pinned file for the same version).
