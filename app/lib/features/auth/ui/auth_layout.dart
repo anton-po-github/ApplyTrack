@@ -65,7 +65,7 @@ class _BrandHeader extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            'AT',
+            'ApplyTrack',
             textAlign: TextAlign.center,
             style: theme.textTheme.displaySmall?.copyWith(
               color: theme.colorScheme.primary,

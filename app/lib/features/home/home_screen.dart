@@ -50,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AT'),
+        title: const Text('ApplyTrack'),
         actions: <Widget>[
           if (auth case AuthSignedIn(:final user)) ...<Widget>[
             _UserName(user.displayName),
